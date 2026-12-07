@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Adivina la Canción 🎵❤️</title>
+  <style>
+    :root {
+      --bg: linear-gradient(145deg, #161122 0%, #261738 55%, #3a183b 100%);
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --primary: #ff4d79;
+      --primary-hover: #ff2a60;
+      --accent: #ffd166;
+      --success: #06d6a0;
+      --danger: #ef476f;
+      --text: #fff5f8;
+      --muted: #cbb7c8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 14px 24px;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 460px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .top-bar span {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: auto 0;
+    }
+
+    /* Zona visual del disco / portada */
+    .visual-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .disc-wrapper {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #ff4d79 0%, #2a183b 32%, #110b1a 100%);
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: transform 0.3s ease;
+    }
+
+    .disc-wrapper.playing {
+      animation: spin 4s linear infinite;
+      border-color: var(--primary);
+      box-shadow: 0 0 22px rgba(255, 77, 121, 0.55);
+    }
+
+    .disc-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .disc-wrapper.revealed {
+      border-radius: 18px;
+      animation: none;
+      border-color: var(--accent);
+    }
+
+    .disc-wrapper.revealed img {
+      display: block;
+    }
+
+    .disc-wrapper.revealed .disc-icon {
+      display: none;
+    }
+
+    .disc-icon {
+      font-size: 2.3rem;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .points-badge {
+      background: rgba(255, 209, 102, 0.16);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Barra de progreso de tiempo */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-unlocked {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: rgba(255, 77, 121, 0.28);
+      border-right: 2px solid var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .progress-current {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #ff4d79, #ffd166);
+      width: 0%;
+      transition: width 0.08s linear;
+    }
+
+    .time-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Controles de audio */
+    .controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-play {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(255, 77, 121, 0.35);
+    }
+
+    .btn-more {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Opciones */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .option-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+    }
+
+    .option-artist {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .option-btn.correct {
+      background: rgba(6, 214, 160, 0.22);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 71, 111, 0.22);
+      border-color: var(--danger);
+      opacity: 0.85;
+    }
+
+    .feedback-box {
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    .btn-next {
+      background: linear-gradient(90deg, #ff4d79, #f77f00);
+      color: #fff;
+      width: 100%;
+      padding: 13px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .loading-text {
+      text-align: center;
+      padding: 28px 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Pantalla final */
+    .final-screen {
+      display: none;
+      text-align: center;
+      flex-direction: column;
+      gap: 14px;
+      padding: 10px 4px;
+    }
+
+    .final-emoji {
+      font-size: 3rem;
+    }
+
+    .final-score {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .final-msg {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: #f3e4ef;
+    }
+
+    .btn-restart {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      padding: 14px;
+      font-size: 0.98rem;
+      margin-top: 6px;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      top: -12px;
+      z-index: 150;
+      pointer-events: none;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>¿Cuánto sabés tus temas? 🎵❤️</h1>
+    <p class="subtitle">Escuchá el fragmento y adiviná lo más rápido posible</p>
+    <div class="top-bar">
+      <div>Canción: <span id="roundNum">1</span> / <span id="totalRounds">10</span></div>
+      <div>Puntaje: <span id="scoreNum">0</span> pts</div>
+    </div>
+  </header>
+
+  <main class="game-container">
+    <div class="loading-text" id="loadingBox">Preparando tu playlist... 🎧✨</div>
+
+    <div id="playArea" style="display:none; flex-direction:column; gap:15px;">
+      <div class="visual-box">
+        <div class="disc-wrapper" id="discWrapper">
+          <span class="disc-icon">💿</span>
+          <img id="coverImg" src="" alt="Portada" />
+        </div>
+        <div class="points-badge" id="pointsBadge">Por 100 puntos</div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-track">
+          <div class="progress-unlocked" id="progressUnlocked"></div>
+          <div class="progress-current" id="progressCurrent"></div>
+        </div>
+        <div class="time-labels">
+          <span id="currentTimeLabel">0.0s</span>
+          <span id="unlockedTimeLabel">Desbloqueado: 1s / 15s</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-play" id="btnPlay" onclick="togglePlay()">▶️ Escuchar</button>
+        <button class="btn-more" id="btnMore" onclick="unlockMore()">⏩ Más (+2s)</button>
+      </div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+      <button class="btn-next" id="btnNext" onclick="nextRound()">Siguiente canción ➡️</button>
+    </div>
+
+    <div class="final-screen" id="finalScreen">
+      <div class="final-emoji">🏆🎶💖</div>
+      <h2>¡Completaste el desafío!</h2>
+      <div class="final-score" id="finalScoreText">0 / 1000 pts</div>
+      <p class="final-msg" id="finalMessageText"></p>
+      <button class="btn-restart" onclick="startNewGame()">Volver a jugar 🔄</button>
+    </div>
+  </main>
+
+  <audio id="audioPlayer" preload="auto"></audio>
+
+  <script>
+    const SONGS_CONFIG = [
+      { title: "Solamente Tú", artist: "Pablo Alborán", query: "Solamente Tu Pablo Alboran" },
+      { title: "La Pucha Con El Hombre", artist: "Milo J", query: "La Pucha Con El Hombre Milo J" },
+      { title: "Rockstar", artist: "Duki", query: "Rockstar Duki" },
+      { title: "Cómo Chilla Ella", artist: "YSY A", query: "Como Chilla Ella YSY A" },
+      { title: "Tranky Funky", artist: "Trueno", query: "Tranky Funky Trueno" },
+      { title: "Hello Cotto", artist: "Duki", query: "Hello Cotto Duki" },
+      { title: "Bufón", artist: "LIT killah", query: "Bufon Lit Killah" },
+      { title: "Pobre Diabla", artist: "Don Omar", query: "Pobre Diabla Don Omar" },
+      { title: "Noche de Sexo", artist: "Wisin & Yandel, Romeo Santos", query: "Noche de Sexo Romeo Santos" },
+      { title: "Dile al Amor", artist: "Aventura", query: "Dile al Amor Aventura" }
+    ];
+
+    // Tramos en segundos y puntaje correspondiente
+    const STAGES = [
+      { duration: 1.2, points: 100, label: "1s" },
+      { duration: 3.0, points: 80, label: "3s" },
+      { duration: 6.0, points: 60, label: "6s" },
+      { duration: 10.0, points: 40, label: "10s" },
+      { duration: 15.0, points: 20, label: "15s" }
+    ];
+    const MAX_DURATION = 15.0;
+
+    let loadedSongs = [];
+    let playlist = [];
+    let currentIndex = 0;
+    let stageIndex = 0;
+    let totalScore = 0;
+    let roundAnswered = false;
+    let stopTimeout = null;
+    let animFrame = null;
+
+    const audio = document.getElementById("audioPlayer");
+    const loadingBox = document.getElementById("loadingBox");
+    const playArea = document.getElementById("playArea");
+    const finalScreen = document.getElementById("finalScreen");
+    const roundNumEl = document.getElementById("roundNum");
+    const totalRoundsEl = document.getElementById("totalRounds");
+    const scoreNumEl = document.getElementById("scoreNum");
+    const discWrapper = document.getElementById("discWrapper");
+    const coverImg = document.getElementById("coverImg");
+    const pointsBadge = document.getElementById("pointsBadge");
+    const progressUnlocked = document.getElementById("progressUnlocked");
+    const progressCurrent = document.getElementById("progressCurrent");
+    const currentTimeLabel = document.getElementById("currentTimeLabel");
+    const unlockedTimeLabel = document.getElementById("unlockedTimeLabel");
+    const btnPlay = document.getElementById("btnPlay");
+    const btnMore = document.getElementById("btnMore");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const btnNext = document.getElementById("btnNext");
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function fetchPreview(song) {
+      try {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(song.query)}&media=music&entity=song&limit=3`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.results && data.results.length > 0) {
+          const match = data.results.find(r => r.previewUrl) || data.results[0];
+          return {
+            ...song,
+            previewUrl: match.previewUrl,
+            artwork: match.artworkUrl100 ? match.artworkUrl100.replace("100x100", "400x400") : ""
+          };
+        }
+      } catch (e) {
+        console.warn("No se pudo cargar:", song.title, e);
+      }
+      return null;
+    }
+
+    async function initApp() {
+      const results = await Promise.all(SONGS_CONFIG.map(fetchPreview));
+      loadedSongs = results.filter(item => item && item.previewUrl);
+
+      if (loadedSongs.length === 0) {
+        loadingBox.textContent = "No se pudieron cargar los adelantos. Revisá tu conexión a internet y recargá la página.";
+        return;
+      }
+
+      loadingBox.style.display = "none";
+      startNewGame();
+    }
+
+    function startNewGame() {
+      playlist = shuffle(loadedSongs);
+      currentIndex = 0;
+      totalScore = 0;
+      scoreNumEl.textContent = "0";
+      totalRoundsEl.textContent = playlist.length;
+      finalScreen.style.display = "none";
+      playArea.style.display = "flex";
+      loadRound();
+    }
+
+    function loadRound() {
+      stopPlayback();
+      roundAnswered = false;
+      stageIndex = 0;
+
+      const song = playlist[currentIndex];
+      roundNumEl.textContent = currentIndex + 1;
+
+      // Reset visual
+      discWrapper.classList.remove("playing", "revealed");
+      coverImg.src = song.artwork || "";
+      feedbackBox.textContent = "";
+      feedbackBox.style.color = "var(--text)";
+      btnNext.style.display = "none";
+      btnMore.disabled = false;
+
+      audio.src = song.previewUrl;
+      audio.currentTime = 0;
+
+      updateStageUI();
+      renderOptions(song);
+    }
+
+    function updateStageUI() {
+      const stage = STAGES[stageIndex];
+      pointsBadge.textContent = roundAnswered
+        ? `${playlist[currentIndex].title} — ${playlist[currentIndex].artist}`
+        : `Por ${stage.points} puntos`;
+
+      const unlockedPct = roundAnswered ? 100 : (stage.duration / MAX_DURATION) * 100;
+      progressUnlocked.style.width = `${unlockedPct}%`;
+      progressCurrent.style.width = "0%";
+      currentTimeLabel.textContent = "0.0s";
+      unlockedTimeLabel.textContent = roundAnswered
+        ? "Adelanto completo desbloqueado"
+        : `Desbloqueado: ${stage.label} / 15s`;
+
+      if (stageIndex >= STAGES.length - 1 || roundAnswered) {
+        btnMore.disabled = true;
+        btnMore.textContent = "Máximo desbloqueado";
+      } else {
+        const nextStage = STAGES[stageIndex + 1];
+        btnMore.disabled = false;
+        btnMore.textContent = `⏩ Hasta ${nextStage.label} (${nextStage.points} pts)`;
+      }
+    }
+
+    function renderOptions(correctSong) {
+      optionsGrid.innerHTML = "";
+      const others = shuffle(SONGS_CONFIG.filter(s => s.title !== correctSong.title)).slice(0, 3);
+      const choices = shuffle([correctSong, ...others]);
+
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-title">${choice.title}</span>
+          <span class="option-artist">${choice.artist}</span>
+        `;
+        btn.onclick = () => handleGuess(choice, btn);
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function togglePlay() {
+      if (!audio.paused) {
+        stopPlayback();
+        return;
+      }
+
+      const limit = roundAnswered ? MAX_DURATION : STAGES[stageIndex].duration;
+      audio.currentTime = 0;
+      audio.play().then(() => {
+        discWrapper.classList.add("playing");
+        btnPlay.textContent = "⏹️ Detener";
+        trackProgress(limit);
+      }).catch(() => {
+        feedbackBox.textContent = "Tocá de nuevo para reproducir el audio 🎵";
+      });
+    }
+
+    function trackProgress(limit) {
+      cancelAnimationFrame(animFrame);
+      clearTimeout(stopTimeout);
+
+      function step() {
+        if (audio.paused) return;
+        const t = audio.currentTime;
+        const pct = Math.min((t / MAX_DURATION) * 100, 100);
+        progressCurrent.style.width = `${pct}%`;
+        currentTimeLabel.textContent = `${t.toFixed(1)}s`;
+
+        if (t >= limit) {
+          stopPlayback();
+          return;
+        }
+        animFrame = requestAnimationFrame(step);
+      }
+
+      animFrame = requestAnimationFrame(step);
+      stopTimeout = setTimeout(() => {
+        stopPlayback();
+      }, (limit + 0.15) * 1000);
+    }
+
+    function stopPlayback() {
+      audio.pause();
+      cancelAnimationFrame(animFrame);
+      clearTimeout(stopTimeout);
+      discWrapper.classList.remove("playing");
+      btnPlay.textContent = "▶️ Escuchar";
+    }
+
+    function unlockMore() {
+      if (roundAnswered || stageIndex >= STAGES.length - 1) return;
+      stopPlayback();
+      stageIndex++;
+      updateStageUI();
+      togglePlay();
+    }
+
+    function handleGuess(selected, clickedBtn) {
+      if (roundAnswered) return;
+      roundAnswered = true;
+
+      const correctSong = playlist[currentIndex];
+      const isCorrect = selected.title === correctSong.title;
+      const earned = isCorrect ? STAGES[stageIndex].points : 0;
+
+      totalScore += earned;
+      scoreNumEl.textContent = totalScore;
+
+      const allBtns = optionsGrid.querySelectorAll(".option-btn");
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const titleText = btn.querySelector(".option-title").textContent;
+        if (titleText === correctSong.title) {
+          btn.classList.add("correct");
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      if (correctSong.artwork) {
+        discWrapper.classList.add("revealed");
+      }
+
+      if (isCorrect) {
+        feedbackBox.style.color = "var(--success)";
+        feedbackBox.textContent = `¡Exacto, mi amor! +${earned} puntos 🎉`;
+      } else {
+        feedbackBox.style.color = "var(--danger)";
+        feedbackBox.textContent = `Era "${correctSong.title}" de ${correctSong.artist} 😅`;
+      }
+
+      updateStageUI();
+      btnNext.style.display = "block";
+      btnNext.textContent = currentIndex === playlist.length - 1 ? "Ver resultado final 🏆" : "Siguiente canción ➡️";
+
+      // Reproduce un poco más del tema ya revelado para disfrutarlo
+      stopPlayback();
+      audio.currentTime = 0;
+      audio.play().then(() => {
+        btnPlay.textContent = "⏹️ Detener";
+        trackProgress(MAX_DURATION);
+      }).catch(() => {});
+    }
+
+    function nextRound() {
+      stopPlayback();
+      currentIndex++;
+      if (currentIndex < playlist.length) {
+        loadRound();
+      } else {
+        showFinalScreen();
+      }
+    }
+
+    function showFinalScreen() {
+      playArea.style.display = "none";
+      finalScreen.style.display = "flex";
+      const maxPossible = playlist.length * 100;
+      finalScoreText.textContent = `${totalScore} / ${maxPossible} pts`;
+
+      let msg = "";
+      if (totalScore >= maxPossible * 0.8) {
+        msg = "¡Sos una crack total! Reconociste tus temazos en segundos. Me encanta compartir música y cada momento lindo con vos. ¡Te amo con todo mi corazón! ❤️";
+      } else if (totalScore >= maxPossible * 0.5) {
+        msg = "¡Muy bien, mi amor! Sacaste un montonazo de puntos y demostrás que tenés un oído bárbaro para tus canciones favoritas. ¡Te amo muchísimo! 💖";
+      } else {
+        msg = "¡Estuvo re divertido igual! Lo mejor de estas canciones es escucharlas juntos y acordarme de vos cada vez que suenan. ¡Te amo! 🥰";
+      }
+      finalMessageText.textContent = msg;
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const colors = ["#ff4d79", "#ffd166", "#06d6a0", "#ff8fab", "#ffffff"];
+      for (let i = 0; i < 65; i++) {
+        const conf = document.createElement("div");
+        conf.className = "confetti";
+        conf.style.left = Math.random() * 100 + "vw";
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.animationDuration = (Math.random() * 2 + 2) + "s";
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 4200);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
