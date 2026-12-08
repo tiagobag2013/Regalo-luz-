@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>¿Adivinás la canción? 🎶❤️</title>
+  <style>
+    :root {
+      --bg: linear-gradient(145deg, #161122 0%, #241734 50%, #331936 100%);
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --primary: #ff4d8d;
+      --primary-glow: rgba(255, 77, 141, 0.45);
+      --accent: #ffd166;
+      --success: #06d6a0;
+      --danger: #ef476f;
+      --text: #fff7fa;
+      --muted: #cbb8c9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 14px 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 22px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .start-screen, .end-screen {
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 77, 141, 0.2);
+      border: 1px solid rgba(255, 77, 141, 0.45);
+      color: #ff9ebb;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #fff, #ffb3c6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .desc {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .rules-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      font-size: 0.85rem;
+      color: #e6d7e5;
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .rules-box strong {
+      color: var(--accent);
+    }
+
+    .mode-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #ff4d8d, #d6336c);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px var(--primary-glow);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-main:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .pill {
+      background: rgba(0, 0, 0, 0.32);
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    .pill span {
+      color: var(--accent);
+    }
+
+    .player-box {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .album-reveal {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #3c1e4e, #ff4d8d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .album-reveal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .points-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .seg {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .seg.unlocked {
+      background: rgba(255, 209, 102, 0.32);
+    }
+
+    .seg-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff4d8d, #ffd166);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .time-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-play {
+      flex: 1.2;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #ff4d8d, #c9184a);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+
+    .btn-more {
+      flex: 1;
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: rgba(255, 209, 102, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-more:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .opt-artist {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .option-btn.correct {
+      background: rgba(6, 214, 160, 0.22);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 71, 111, 0.22);
+      border-color: var(--danger);
+      opacity: 0.75;
+    }
+
+    .feedback-bar {
+      margin-top: 14px;
+      text-align: center;
+      min-height: 44px;
+    }
+
+    .feedback-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .loading-text {
+      font-size: 0.9rem;
+      color: var(--accent);
+      padding: 24px 0;
+      text-align: center;
+    }
+
+    .final-score {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 10px 0 4px;
+    }
+
+    .final-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .love-note {
+      background: rgba(255, 77, 141, 0.14);
+      border: 1px solid rgba(255, 77, 141, 0.35);
+      border-radius: 16px;
+      padding: 15px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #ffe5ec;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <div id="startScreen" class="start-screen">
+      <div class="badge">EDICIÓN NUESTROS TEMAS ❤️</div>
+      <h1>¿Adivinás la canción? 🎶</h1>
+      <p class="desc">
+        Armé este juego con temas que te encantan y canciones que nos acompañan siempre. ¡A ver qué tan rápido las sacás!
+      </p>
+      <div class="rules-box">
+        • Empezás escuchando solo <strong>1.5 segundos</strong>.<br>
+        • Si no la sacás, tocá <strong>"+ Segundos"</strong> para escuchar un poco más.<br>
+        • Cuanto menos escuches, <strong>más puntos ganás</strong> (100 → 80 → 60 → 40 → 20 pts).
+      </div>
+      <div class="mode-buttons">
+        <button class="btn-main" onclick="startGame(10)">Jugar ronda rápida (10 canciones) ▶️</button>
+        <button class="btn-secondary" onclick="startGame(0)">Jugar todas las canciones (Maratón) 🔥</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+      <div class="top-bar">
+        <div class="pill">Canción <span id="roundNum">1</span>/<span id="totalRounds">10</span></div>
+        <div class="pill">Puntaje: <span id="scoreDisplay">0</span> pts</div>
+      </div>
+
+      <div id="loadingBox" class="loading-text">Buscando canción... 🎧</div>
+
+      <div id="roundContent" class="hidden">
+        <div class="player-box">
+          <div class="album-reveal" id="albumCover">🎵</div>
+          <div class="points-badge" id="potentialPoints">Si adivinás ahora: +100 pts</div>
+
+          <div class="segments" id="segments">
+            <div class="seg unlocked"><div class="seg-fill" id="fill0"></div></div>
+            <div class="seg"><div class="seg-fill" id="fill1"></div></div>
+            <div class="seg"><div class="seg-fill" id="fill2"></div></div>
+            <div class="seg"><div class="seg-fill" id="fill3"></div></div>
+            <div class="seg"><div class="seg-fill" id="fill4"></div></div>
+          </div>
+
+          <div class="time-label" id="timeLabel">Escuchando hasta 1.5s</div>
+
+          <div class="controls-row">
+            <button class="btn-play" id="playBtn" onclick="playSnippet()">▶️ Escuchar</button>
+            <button class="btn-more" id="moreBtn" onclick="unlockMore()">+ Segundos ⏱️</button>
+          </div>
+        </div>
+
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="feedback-bar">
+          <div class="feedback-text" id="feedbackText"></div>
+          <button class="btn-main hidden" id="nextBtn" onclick="nextRound()">Siguiente canción ➡️</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="endScreen" class="end-screen hidden">
+      <div class="badge">¡RONDA TERMINADA! 🏆</div>
+      <h1>¡Sos una genia, mi amor!</h1>
+      <div class="final-score" id="finalScore">0 pts</div>
+      <div class="final-sub" id="finalStats">Acertaste 0 de 10 canciones</div>
+      <div class="love-note" id="loveMessage"></div>
+      <div class="mode-buttons">
+        <button class="btn-main" onclick="backToStart()">Jugar otra vez 🔄</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="auto"></audio>
+
+  <script>
+    const SONG_BANK = [
+      { title: "Solamente Tú", artist: "Pablo Alborán", mainArtist: "Pablo Alboran", queries: ["Solamente Tu Pablo Alboran", "Solamente Tu"] },
+      { title: "La Pucha Con El Hombre", artist: "Milo J", mainArtist: "Milo J", queries: ["La Pucha Con El Hombre Milo J", "La Pucha Con El Hombre"] },
+      { title: "Rockstar", artist: "Duki", mainArtist: "Duki", queries: ["Rockstar Duki", "Duki Rockstar"] },
+      { title: "Cómo Chilla Ella", artist: "YSY A", mainArtist: "YSY A", queries: ["Como Chilla Ella YSY A", "Como Chilla Ella"] },
+      { title: "Tranky Funky", artist: "Trueno", mainArtist: "Trueno", queries: ["Tranky Funky Trueno", "Trueno Tranky Funky"] },
+      { title: "Hello Cotto", artist: "Duki", mainArtist: "Duki", queries: ["Hello Cotto Duki", "Hello Cotto"] },
+      { title: "Bufón", artist: "LIT killah", mainArtist: "LIT killah", queries: ["Bufon LIT killah", "Bufon Lit Killah"] },
+      { title: "Pobre Diabla", artist: "Don Omar", mainArtist: "Don Omar", queries: ["Pobre Diabla Don Omar", "Pobre Diabla"] },
+      { title: "Noche de Sexo", artist: "Wisin & Yandel, Romeo Santos", mainArtist: "Wisin", queries: ["Noche de Sexo Wisin Yandel Romeo Santos", "Noche de Sexo"] },
+      { title: "Dile al Amor", artist: "Aventura", mainArtist: "Aventura", queries: ["Dile al Amor Aventura", "Dile al Amor"] },
+      { title: "Ahora Quién", artist: "Marc Anthony", mainArtist: "Marc Anthony", queries: ["Ahora Quien Marc Anthony", "Ahora Quien"] },
+      { title: "Flor Pálida", artist: "Marc Anthony", mainArtist: "Marc Anthony", queries: ["Flor Palida Marc Anthony", "Flor Palida"] },
+      { title: "Eterno Amor", artist: "Los Manseros Santiagueños", mainArtist: "Manseros Santiaguenos", queries: ["Eterno Amor Los Manseros Santiaguenos", "Eterno Amor"] },
+      { title: "Loca", artist: "KHEA, Duki, Cazzu", mainArtist: "KHEA", queries: ["Loca KHEA Duki Cazzu", "Loca Khea"] },
+      { title: "Mamichula", artist: "Trueno, Nicki Nicole", mainArtist: "Trueno", queries: ["Mamichula Trueno Nicki Nicole", "Mamichula Trueno"] },
+      { title: "Cuando Te Besé", artist: "Becky G, Paulo Londra", mainArtist: "Becky G", queries: ["Cuando Te Bese Becky G Paulo Londra", "Cuando Te Bese"] },
+      { title: "No Me Enseñaste", artist: "La Contra", mainArtist: "La Contra", queries: ["No Me Ensenaste La Contra", "No Me Ensenaste"] },
+      { title: "Otro Día Más", artist: "La Contra", mainArtist: "La Contra", queries: ["Otro Dia Mas La Contra", "Otro Dia Mas"] },
+      { title: "Disparo al Corazón", artist: "Lucas Sugo", mainArtist: "Lucas Sugo", queries: ["Disparo al Corazon Lucas Sugo", "Disparo al Corazon"] },
+      { title: "Lo Grande Que Es Perdonar", artist: "Vico C, Gilberto Santa Rosa", mainArtist: "Vico C", queries: ["Lo Grande Que Es Perdonar Vico C", "Lo Grande Que Es Perdonar"] },
+      { title: "El Doctorado", artist: "Tony Dize", mainArtist: "Tony Dize", queries: ["El Doctorado Tony Dize", "El Doctorado"] },
+      { title: "Aprenderás a Llorar", artist: "Los Palmeras", mainArtist: "Los Palmeras", queries: ["Aprenderas a Llorar Los Palmeras", "Aprenderas a Llorar"] },
+      { title: "Después de Ti", artist: "Los del Fuego", mainArtist: "Los del Fuego", queries: ["Despues de Ti Los del Fuego", "Despues de Ti"] },
+      { title: "Ella Me Levantó", artist: "Daddy Yankee", mainArtist: "Daddy Yankee", queries: ["Ella Me Levanto Daddy Yankee", "Ella Me Levanto"] },
+      { title: "Mi Nueva Primavera", artist: "Los Manseros Santiagueños", mainArtist: "Manseros Santiaguenos", queries: ["Mi Nueva Primavera Los Manseros Santiaguenos", "Mi Nueva Primavera"] },
+      { title: "Dónde Estará Mi Primavera", artist: "Marco Antonio Solís", mainArtist: "Marco Antonio Solis", queries: ["Donde Estara Mi Primavera Marco Antonio Solis", "Donde Estara Mi Primavera"] },
+      { title: "Un Pacto Para Vivir", artist: "La Liga", mainArtist: "La Liga", queries: ["Un Pacto Para Vivir La Liga", "Un Pacto Para Vivir"] },
+      { title: "Me Volví a Enamorar", artist: "La Liga", mainArtist: "La Liga", queries: ["Me Volvi a Enamorar La Liga", "Me Volvi a Enamorar"] }
+    ];
+
+    const STAGES = [
+      { duration: 1.5, points: 100 },
+      { duration: 3.0, points: 80 },
+      { duration: 6.0, points: 60 },
+      { duration: 10.0, points: 40 },
+      { duration: 15.0, points: 20 }
+    ];
+
+    let playlist = [];
+    let currentIdx = 0;
+    let stageIdx = 0;
+    let score = 0;
+    let correctCount = 0;
+    let currentTrackData = null;
+    let roundAnswered = false;
+    let stopTimerId = null;
+    let animFrameId = null;
+
+    const audio = document.getElementById("audioPlayer");
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const loadingBox = document.getElementById("loadingBox");
+    const roundContent = document.getElementById("roundContent");
+
+    function normalizeText(str = "") {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function scoreCandidate(item, song) {
+      if (!item || !item.previewUrl) return -999;
+
+      const trackNorm = normalizeText(item.trackName || "");
+      const artistNorm = normalizeText(item.artistName || "");
+      const targetTitle = normalizeText(song.title);
+      const targetArtist = normalizeText(song.mainArtist || song.artist);
+
+      let points = 0;
+
+      if (trackNorm === targetTitle) {
+        points += 60;
+      } else if (trackNorm.startsWith(targetTitle)) {
+        points += 40;
+      } else if (trackNorm.includes(targetTitle)) {
+        points += 20;
+      } else {
+        points -= 50;
+      }
+
+      if (artistNorm.includes(targetArtist)) {
+        points += 50;
+      } else {
+        points -= 40;
+      }
+
+      const badWords = ["remix", "live", "en vivo", "acoustic", "acustica", "karaoke", "instrumental", "sped up", "slowed", "version"];
+      if (!targetTitle.includes("remix") && badWords.some(w => trackNorm.includes(w))) {
+        points -= 35;
+      }
+
+      return points;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function fetchPreview(song) {
+      let bestMatch = null;
+      let bestScore = -10;
+
+      for (const q of song.queries) {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=AR&media=music&entity=song&limit=15`;
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          if (Array.isArray(data.results)) {
+            for (const item of data.results) {
+              const s = scoreCandidate(item, song);
+              if (s > bestScore) {
+                bestScore = s;
+                bestMatch = item;
+              }
+            }
+          }
+        } catch (e) {
+          console.error("Error buscando tema:", song.title, e);
+        }
+
+        if (bestScore >= 90 && bestMatch) break;
+      }
+
+      if (bestMatch && bestMatch.previewUrl && bestScore >= 30) {
+        return {
+          previewUrl: bestMatch.previewUrl,
+          artwork: bestMatch.artworkUrl100 ? bestMatch.artworkUrl100.replace("100x100", "300x300") : null
+        };
+      }
+
+      return null;
+    }
+
+    async function startGame(count) {
+      const shuffled = shuffle(SONG_BANK);
+      playlist = count > 0 ? shuffled.slice(0, count) : shuffled;
+      currentIdx = 0;
+      score = 0;
+      correctCount = 0;
+
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      document.getElementById("scoreDisplay").textContent = "0";
+      document.getElementById("totalRounds").textContent = playlist.length;
+
+      loadRound();
+    }
+
+    async function loadRound() {
+      stopAudio();
+      roundAnswered = false;
+      stageIdx = 0;
+
+      if (currentIdx >= playlist.length) {
+        showEndScreen();
+        return;
+      }
+
+      document.getElementById("roundNum").textContent = currentIdx + 1;
+      loadingBox.classList.remove("hidden");
+      roundContent.classList.add("hidden");
+      document.getElementById("feedbackText").textContent = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      const currentSong = playlist[currentIdx];
+      const preview = await fetchPreview(currentSong);
+
+      if (!preview) {
+        playlist.splice(currentIdx, 1);
+        document.getElementById("totalRounds").textContent = playlist.length;
+        loadRound();
+        return;
+      }
+
+      currentTrackData = { ...currentSong, ...preview };
+      audio.src = currentTrackData.previewUrl;
+
+      document.getElementById("albumCover").innerHTML = "🎵";
+      updateStageUI();
+      renderOptions(currentSong);
+
+      loadingBox.classList.add("hidden");
+      roundContent.classList.remove("hidden");
+    }
+
+    function renderOptions(correctSong) {
+      const others = shuffle(SONG_BANK.filter(s => s.title !== correctSong.title)).slice(0, 3);
+      const choices = shuffle([correctSong, ...others]);
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="opt-title">${choice.title}</span>
+          <span class="opt-artist">${choice.artist}</span>
+        `;
+        btn.onclick = () => selectAnswer(btn, choice.title === correctSong.title);
+        list.appendChild(btn);
+      });
+    }
+
+    function updateStageUI() {
+      const stage = STAGES[stageIdx];
+      document.getElementById("potentialPoints").textContent = roundAnswered
+        ? "¡Ronda resuelta!"
+        : `Si adivinás ahora: +${stage.points} pts`;
+
+      document.getElementById("timeLabel").textContent = roundAnswered
+        ? "Escuchando adelanto completo"
+        : `Tramo ${stageIdx + 1}/5 • Hasta ${stage.duration}s`;
+
+      const segs = document.querySelectorAll(".seg");
+      segs.forEach((seg, i) => {
+        seg.classList.toggle("unlocked", i <= stageIdx || roundAnswered);
+        const fill = document.getElementById(`fill${i}`);
+        if (i < stageIdx) fill.style.width = "100%";
+        else fill.style.width = "0%";
+      });
+
+      const moreBtn = document.getElementById("moreBtn");
+      if (roundAnswered || stageIdx >= STAGES.length - 1) {
+        moreBtn.disabled = true;
+        moreBtn.textContent = stageIdx >= STAGES.length - 1 ? "Máximo desbloqueado" : "+ Segundos ⏱️";
+      } else {
+        moreBtn.disabled = false;
+        const nextDur = STAGES[stageIdx + 1].duration;
+        moreBtn.textContent = `Subir a ${nextDur}s ⏱️`;
+      }
+    }
+
+    function playSnippet() {
+      stopAudio();
+      audio.currentTime = 0;
+      const maxDuration = roundAnswered ? 29 : STAGES[stageIdx].duration;
+
+      audio.play().then(() => {
+        document.getElementById("playBtn").textContent = "🔊 Sonando...";
+
+        const startTime = performance.now();
+        function animateBar(now) {
+          const elapsed = (now - startTime) / 1000;
+          if (!roundAnswered) {
+            const prevDur = stageIdx === 0 ? 0 : STAGES[stageIdx - 1].duration;
+            const currentDur = STAGES[stageIdx].duration;
+            const segSpan = currentDur - prevDur;
+
+            for (let i = 0; i < stageIdx; i++) {
+              document.getElementById(`fill${i}`).style.width = "100%";
+            }
+            const progress = Math.min(Math.max((elapsed - prevDur) / segSpan, 0), 1) * 100;
+            document.getElementById(`fill${stageIdx}`).style.width = `${progress}%`;
+          }
+
+          if (elapsed < maxDuration && !audio.paused) {
+            animFrameId = requestAnimationFrame(animateBar);
+          }
+        }
+        animFrameId = requestAnimationFrame(animateBar);
+
+        stopTimerId = setTimeout(() => {
+          stopAudio();
+        }, maxDuration * 1000);
+      }).catch(() => {
+        document.getElementById("playBtn").textContent = "▶️ Tocar para oír";
+      });
+    }
+
+    function stopAudio() {
+      audio.pause();
+      clearTimeout(stopTimerId);
+      cancelAnimationFrame(animFrameId);
+      document.getElementById("playBtn").textContent = "▶️ Escuchar";
+    }
+
+    function unlockMore() {
+      if (stageIdx < STAGES.length - 1 && !roundAnswered) {
+        stageIdx++;
+        updateStageUI();
+        playSnippet();
+      }
+    }
+
+    function selectAnswer(clickedBtn, isCorrect) {
+      if (roundAnswered) return;
+      roundAnswered = true;
+
+      const allBtns = document.querySelectorAll(".option-btn");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const title = b.querySelector(".opt-title").textContent;
+        if (title === currentTrackData.title) {
+          b.classList.add("correct");
+        }
+      });
+
+      const feedbackEl = document.getElementById("feedbackText");
+
+      if (isCorrect) {
+        const earned = STAGES[stageIdx].points;
+        score += earned;
+        correctCount++;
+        document.getElementById("scoreDisplay").textContent = score;
+        feedbackEl.style.color = "#06d6a0";
+        feedbackEl.textContent = `¡Crack! +${earned} puntos 🎉`;
+      } else {
+        clickedBtn.classList.add("wrong");
+        feedbackEl.style.color = "#ff758f";
+        feedbackEl.textContent = `¡Casi! Era "${currentTrackData.title}" 😅`;
+      }
+
+      if (currentTrackData.artwork) {
+        document.getElementById("albumCover").innerHTML = `<img src="${currentTrackData.artwork}" alt="Portada" />`;
+      }
+
+      updateStageUI();
+      document.getElementById("nextBtn").classList.remove("hidden");
+      playSnippet();
+    }
+
+    function nextRound() {
+      stopAudio();
+      currentIdx++;
+      loadRound();
+    }
+
+    function showEndScreen() {
+      stopAudio();
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+
+      const maxPossible = playlist.length * 100;
+      document.getElementById("finalScore").textContent = `${score} pts`;
+      document.getElementById("finalStats").textContent = `Acertaste ${correctCount} de ${playlist.length} canciones (Máximo posible: ${maxPossible} pts)`;
+
+      const msgEl = document.getElementById("loveMessage");
+      if (correctCount === playlist.length) {
+        msgEl.textContent = "¡Puntaje perfecto, mi amor! Te conocés todos nuestros temazos al toque. No importa la canción que suene, mi favorita siempre sos vos. ¡Te amo muchísimo!";
+      } else if (correctCount >= Math.ceil(playlist.length / 2)) {
+        msgEl.textContent = "¡Muy bien, mi vida! La rompiste toda con nuestros temas. Cada canción de esta lista me hace acordar a vos y a lo lindo que la pasamos juntos. ¡Te amo!";
+      } else {
+        msgEl.textContent = "¡Estuvo re peleado! Pero lo importante es que cada uno de estos temas tiene un pedacito nuestro. Cuando quieras jugamos la revancha. ¡Te amo con todo mi corazón!";
+      }
+    }
+
+    function backToStart() {
+      stopAudio();
+      endScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
